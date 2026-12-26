@@ -1,0 +1,83 @@
+[
+  {
+    "name": "chunk_300_overlap_60_20260903T224210Z",
+    "chunk_size": 300,
+    "chunk_overlap": 60,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  },
+  {
+    "name": "chunk_300_overlap_120_20260903T224232Z",
+    "chunk_size": 300,
+    "chunk_overlap": 120,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  },
+  {
+    "name": "chunk_300_overlap_180_20260903T224254Z",
+    "chunk_size": 300,
+    "chunk_overlap": 180,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  },
+  {
+    "name": "chunk_600_overlap_60_20260903T224327Z",
+    "chunk_size": 600,
+    "chunk_overlap": 60,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  },
+  {
+    "name": "chunk_600_overlap_120_20260903T224401Z",
+    "chunk_size": 600,
+    "chunk_overlap": 120,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  },
+  {
+    "name": "chunk_600_overlap_180_20260903T224434Z",
+    "chunk_size": 600,
+    "chunk_overlap": 180,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  },
+  {
+    "name": "chunk_900_overlap_60_20260903T224522Z",
+    "chunk_size": 900,
+    "chunk_overlap": 60,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  },
+  {
+    "name": "chunk_900_overlap_120_20260903T224609Z",
+    "chunk_size": 900,
+    "chunk_overlap": 120,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  },
+  {
+    "name": "chunk_900_overlap_180_20260903T224657Z",
+    "chunk_size": 900,
+    "chunk_overlap": 180,
+    "status": "completed",
+    "metrics_summary": {
+      "num_cases": 30
+    }
+  }
+]

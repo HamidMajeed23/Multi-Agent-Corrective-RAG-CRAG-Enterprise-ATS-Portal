@@ -1,0 +1,127 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 16 Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: crag_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-crag_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d crag_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crag_network
+
+# Qdrant Vector Database
+  qdrant:
+    image: qdrant/qdrant:v1.9.1
+    container_name: crag_qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "./qdrant --version || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crag_network
+
+  # Redis 7 Cache
+  redis:
+    image: redis:7-alpine
+    container_name: crag_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crag_network
+
+  # FastAPI + LangGraph Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: crag_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      - POSTGRES_SERVER=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=crag_db
+      - POSTGRES_PORT=5432
+      - USE_SQLITE_FALLBACK=false
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - USE_LOCAL_QDRANT_STORAGE=false
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - LLM_PROVIDER=google
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - LLM_MODEL=${LLM_MODEL:-gemini-2.0-flash}
+      - EMBEDDING_PROVIDER=huggingface
+      - EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
+      - HF_EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
+      - EMBEDDING_DIM=384
+      - MAX_REWRITE_COUNT=2
+      - RETRIEVAL_TOP_K=10
+      - RERANK_TOP_N=5
+    volumes:
+      - ./uploaded_documents:/app/uploaded_documents
+    networks:
+      - crag_network
+
+  # Next.js 14 Frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: crag_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+      - BACKEND_INTERNAL_URL=http://backend:8000
+    networks:
+      - crag_network
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  redis_data:
+
+networks:
+  crag_network:
+    driver: bridge

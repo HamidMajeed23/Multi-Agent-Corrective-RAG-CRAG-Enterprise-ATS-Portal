@@ -1,0 +1,98 @@
+[
+  {
+    "chunk_size": 300,
+    "chunk_overlap": 50,
+    "documents": {
+      "023dd873-7852-4ca4-a512-e624f27d31a2_sample_test.txt": {
+        "num_chunks": 1
+      },
+      "5499d709-9387-4922-890f-9516250158ef_Sir_Ganga_Ram_Hospital_Knowledge_Base.pdf": {
+        "num_chunks": 6
+      },
+      "72f87710-f4df-497d-aaa0-313049386da4_urdu_shayari.pdf": {
+        "num_chunks": 12
+      },
+      "92dad441-3fc2-4c94-948a-1dd910a9757d_company_policies.txt": {
+        "num_chunks": 1
+      },
+      "b72295d6-ea84-4d55-b6df-2b4079de4531_AI Eng..pdf": {
+        "num_chunks": 12
+      },
+      "fd0cbb22-b90c-4d84-96a2-98109e8762a8_urdu_shayari.pdf": {
+        "num_chunks": 12
+      }
+    },
+    "metrics": {
+      "total_documents_evaluated": 6,
+      "recall@1": 0.833,
+      "recall@4": 1.0,
+      "recall@8": 1.0,
+      "recall@12": 1.0,
+      "duration_seconds": 1.12
+    }
+  },
+  {
+    "chunk_size": 600,
+    "chunk_overlap": 120,
+    "documents": {
+      "023dd873-7852-4ca4-a512-e624f27d31a2_sample_test.txt": {
+        "num_chunks": 1
+      },
+      "5499d709-9387-4922-890f-9516250158ef_Sir_Ganga_Ram_Hospital_Knowledge_Base.pdf": {
+        "num_chunks": 3
+      },
+      "72f87710-f4df-497d-aaa0-313049386da4_urdu_shayari.pdf": {
+        "num_chunks": 6
+      },
+      "92dad441-3fc2-4c94-948a-1dd910a9757d_company_policies.txt": {
+        "num_chunks": 1
+      },
+      "b72295d6-ea84-4d55-b6df-2b4079de4531_AI Eng..pdf": {
+        "num_chunks": 12
+      },
+      "fd0cbb22-b90c-4d84-96a2-98109e8762a8_urdu_shayari.pdf": {
+        "num_chunks": 6
+      }
+    },
+    "metrics": {
+      "total_documents_evaluated": 6,
+      "recall@1": 0.833,
+      "recall@4": 1.0,
+      "recall@8": 1.0,
+      "recall@12": 1.0,
+      "duration_seconds": 0.5
+    }
+  },
+  {
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "documents": {
+      "023dd873-7852-4ca4-a512-e624f27d31a2_sample_test.txt": {
+        "num_chunks": 1
+      },
+      "5499d709-9387-4922-890f-9516250158ef_Sir_Ganga_Ram_Hospital_Knowledge_Base.pdf": {
+        "num_chunks": 3
+      },
+      "72f87710-f4df-497d-aaa0-313049386da4_urdu_shayari.pdf": {
+        "num_chunks": 4
+      },
+      "92dad441-3fc2-4c94-948a-1dd910a9757d_company_policies.txt": {
+        "num_chunks": 1
+      },
+      "b72295d6-ea84-4d55-b6df-2b4079de4531_AI Eng..pdf": {
+        "num_chunks": 12
+      },
+      "fd0cbb22-b90c-4d84-96a2-98109e8762a8_urdu_shayari.pdf": {
+        "num_chunks": 4
+      }
+    },
+    "metrics": {
+      "total_documents_evaluated": 6,
+      "recall@1": 0.833,
+      "recall@4": 1.0,
+      "recall@8": 1.0,
+      "recall@12": 1.0,
+      "duration_seconds": 0.47
+    }
+  }
+]

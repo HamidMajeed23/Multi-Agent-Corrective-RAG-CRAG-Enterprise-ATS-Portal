@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+qdrant_storage
+uploaded_documents
+*.db
+openapi*.json
+frontend/.next
+backend/.venv
+evaluation/experiments

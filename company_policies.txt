@@ -1,0 +1,4 @@
+Enterprise Workplace Policies:
+1. Work Hours & Remote Work: Standard office hours are 9:00 AM to 5:00 PM. Remote work is permitted up to two days per week with manager approval.
+2. Leave Policy: Employees receive 18 days of paid annual leave and 10 days of medical leave per calendar year.
+3. Code of Conduct: All employees must maintain confidentiality regarding internal models, training data, and production architectures.

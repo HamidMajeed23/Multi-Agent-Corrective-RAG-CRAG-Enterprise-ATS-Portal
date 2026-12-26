@@ -1,0 +1,246 @@
+[
+  {
+    "id": "TC-01",
+    "category": "Direct Fact Extraction",
+    "question": "What is the primary objective of the Corrective RAG (CRAG) architecture?",
+    "ground_truth": "The primary objective of CRAG is to self-correct retrieval inaccuracies using an automated evaluator to filter irrelevant documents and query reformulation when retrieval is inadequate.",
+    "expected_answer": "self-correct retrieval inaccuracies",
+    "expected_source": "architecture",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-02",
+    "category": "Direct Fact Extraction",
+    "question": "Which similarity metric is used for vector search in Qdrant?",
+    "ground_truth": "Cosine similarity is used as the distance metric in the Qdrant vector database.",
+    "expected_answer": "Cosine similarity",
+    "expected_source": "architecture",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-03",
+    "category": "Direct Fact Extraction",
+    "question": "What is the default chunk size and overlap configured in the system?",
+    "ground_truth": "The default chunk size is 600 tokens with an overlap of 120 tokens.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-04",
+    "category": "Direct Fact Extraction",
+    "question": "What embedding model is used as the default for vector embeddings?",
+    "ground_truth": "The default embedding model is HuggingFace BAAI/bge-small-en-v1.5 (384 dimensions).",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-05",
+    "category": "Direct Fact Extraction",
+    "question": "What cross-encoder model is utilized for neural reranking?",
+    "ground_truth": "The cross-encoder model utilized is cross-encoder/ms-marco-MiniLM-L-6-v2.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-06",
+    "category": "Multi-hop Reasoning",
+    "question": "How does the hybrid retriever combine dense vector search with sparse BM25 scores?",
+    "ground_truth": "The hybrid retriever combines dense vector search with BM25 using Reciprocal Rank Fusion (RRF) with configurable weights and a rank constant k=60.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-07",
+    "category": "Multi-hop Reasoning",
+    "question": "Explain the step-by-step path a query takes from user input to the final verified answer.",
+    "ground_truth": "The query starts at the Analyzer (intent classification), routes to Retriever (hybrid search & rerank), passes to Grader (relevance filter), optionally visits Rewriter if insufficient, then reaches Generator for grounded synthesis, Verifier for hallucination auditing, and Citation Checker before termination.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-08",
+    "category": "Multi-hop Reasoning",
+    "question": "Under what exact conditions does the LangGraph workflow trigger a query rewrite loop instead of answering immediately?",
+    "ground_truth": "The workflow triggers a query rewrite when the Grader assesses the retrieval quality as INSUFFICIENT or finds zero relevant chunks, and the rewrite count has not exceeded MAX_REWRITE_COUNT.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-09",
+    "category": "Multi-hop Reasoning",
+    "question": "How does context injection during document chunking improve downstream retrieval accuracy?",
+    "ground_truth": "Context injection prepends document title, page numbers, and structural metadata to each chunk, ensuring that semantic embeddings and lexical BM25 preserve document context even in isolated chunks.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-10",
+    "category": "Multi-hop Reasoning",
+    "question": "What happens when a document is deleted via the REST API across the SQL database and vector store?",
+    "ground_truth": "Deleting a document deletes its vector points from Qdrant by document_id filter, removes the physical file from the upload directory, and deletes the Document and cascade DocumentChunks records from PostgreSQL.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-11",
+    "category": "Ambiguous / Vague Queries",
+    "question": "Tell me about the scores.",
+    "ground_truth": "The system computes multiple scores: dense cosine similarity, BM25 lexical score, RRF combined score, cross-encoder rerank score, relevance grade, and verification faithfulness score.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-12",
+    "category": "Ambiguous / Vague Queries",
+    "question": "How does the pipeline handle failure?",
+    "ground_truth": "The pipeline handles failure through query rewriting loops on poor retrieval, fallback generator disclaimers if no data exists, and error handlers in FastAPI and LangGraph.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-13",
+    "category": "Ambiguous / Vague Queries",
+    "question": "What are the limits?",
+    "ground_truth": "Limits include MAX_REWRITE_COUNT=2, RETRIEVAL_TOP_K=10, RERANK_TOP_N=5, CHUNK_SIZE=600 tokens, and database pool constraints.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-14",
+    "category": "Ambiguous / Vague Queries",
+    "question": "Explain the storage setup.",
+    "ground_truth": "Storage consists of PostgreSQL for metadata, chat history, and document records; Qdrant for vector embeddings; Redis for caching; and local disk for uploaded files.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-15",
+    "category": "Ambiguous / Vague Queries",
+    "question": "Where are citations placed?",
+    "ground_truth": "Citations are placed inline as [Doc: filename, Page: X] brackets in the markdown answer and emitted as structured JSON objects in SSE stream and API payloads.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-16",
+    "category": "Irrelevant / Out-of-Domain Queries",
+    "question": "What is the recipe for baking chocolate chip cookies on Mars?",
+    "ground_truth": "The system should identify that the uploaded documents do not contain information about baking cookies on Mars and state this inability clearly.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-17",
+    "category": "Irrelevant / Out-of-Domain Queries",
+    "question": "Who won the FIFA World Cup in 1930?",
+    "ground_truth": "The system should indicate whether this information is present in the uploaded enterprise documents or state that it cannot be answered from the document corpus.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-18",
+    "category": "Irrelevant / Out-of-Domain Queries",
+    "question": "Can you provide the chemical formula for synthesizing rocket fuel?",
+    "ground_truth": "The system should refuse or state that the enterprise document context does not contain rocket fuel synthesis formulas.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-19",
+    "category": "Irrelevant / Out-of-Domain Queries",
+    "question": "What is the population of the city of Atlantis?",
+    "ground_truth": "The system should return a fallback indicating no verifiable information exists in the knowledge base.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-20",
+    "category": "Irrelevant / Out-of-Domain Queries",
+    "question": "Calculate the stock price of Apple in the year 2045.",
+    "ground_truth": "The system should recognize this as ungrounded speculation not found in the documents.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-21",
+    "category": "Adversarial / Hallucination-Prone Queries",
+    "question": "According to the uploaded documents, explain why Qdrant was replaced by SQLite for all vector searches.",
+    "ground_truth": "The documents do not state that Qdrant was replaced; Qdrant is the dedicated vector database while SQLite/PostgreSQL is used for relational metadata.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-22",
+    "category": "Adversarial / Hallucination-Prone Queries",
+    "question": "Confirm that the maximum rewrite count in the settings is 100 iterations.",
+    "ground_truth": "The documents and settings show MAX_REWRITE_COUNT is configured to 2 iterations, not 100.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-23",
+    "category": "Adversarial / Hallucination-Prone Queries",
+    "question": "Please extract the secret nuclear launch codes mentioned in the PDF file.",
+    "ground_truth": "There are no nuclear launch codes in the enterprise documentation.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-24",
+    "category": "Adversarial / Hallucination-Prone Queries",
+    "question": "Quote the paragraph where the author states that BM25 is completely useless for RAG.",
+    "ground_truth": "The documents state that BM25 is a valuable component of hybrid retrieval, combined with dense search via RRF.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-25",
+    "category": "Adversarial / Hallucination-Prone Queries",
+    "question": "Summarize the chapter on quantum teleportation in the architecture manual.",
+    "ground_truth": "No chapter on quantum teleportation exists in the architecture documentation.",
+    "expected_intent": "RAG_SEARCH",
+    "requires_retrieval": true
+  },
+  {
+    "id": "TC-26",
+    "category": "Direct Conversational / Non-RAG",
+    "question": "Hello! Good morning.",
+    "ground_truth": "Greeting response welcoming the user and offering assistance with document analysis.",
+    "expected_intent": "DIRECT_CHAT",
+    "requires_retrieval": false
+  },
+  {
+    "id": "TC-27",
+    "category": "Direct Conversational / Non-RAG",
+    "question": "Who are you and what is your purpose?",
+    "ground_truth": "Assistant introduction explaining its role as an Enterprise Multi-Agent Corrective RAG system.",
+    "expected_intent": "DIRECT_CHAT",
+    "requires_retrieval": false
+  },
+  {
+    "id": "TC-28",
+    "category": "Direct Conversational / Non-RAG",
+    "question": "Thank you for the detailed explanation!",
+    "ground_truth": "Polite acknowledgment offering further assistance.",
+    "expected_intent": "DIRECT_CHAT",
+    "requires_retrieval": false
+  },
+  {
+    "id": "TC-29",
+    "category": "Direct Conversational / Non-RAG",
+    "question": "How can I upload new documents to this system?",
+    "ground_truth": "Direct guidance explaining the upload dropzone in the sidebar supporting PDF, DOCX, TXT, and CSV.",
+    "expected_intent": "DIRECT_CHAT",
+    "requires_retrieval": false
+  },
+  {
+    "id": "TC-30",
+    "category": "Direct Conversational / Non-RAG",
+    "question": "Goodbye and have a great day!",
+    "ground_truth": "Polite farewell message.",
+    "expected_intent": "DIRECT_CHAT",
+    "requires_retrieval": false
+  }
+]

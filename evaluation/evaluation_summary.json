@@ -1,0 +1,11 @@
+{
+  "n_cases": 30,
+  "avg_faithfulness": 0.0,
+  "avg_answer_relevance": 0.0,
+  "avg_citation_correctness": 0.0,
+  "avg_recall_at_k": 0.0,
+  "avg_precision_at_k": 0.0,
+  "intent_accuracy": 0.0,
+  "k": 5,
+  "note": "Run python evaluation/evaluate_ragas.py after configuring GOOGLE_API_KEY and indexing documents."
+}

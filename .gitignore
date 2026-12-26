@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.env
+.env.local
+venv/
+.venv/
+pip-wheel-metadata/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# VSCode / editors
+.vscode/
+.idea/
+.DS_Store
+
+# Next.js
+.next/
+out/
+
+# Logs
+logs/
+*.log
+
+
+
+.env
+.env*.local
+__pycache__/
+*.pyc
+frontend/.next/
+frontend/node_modules/
+qdrant_storage/
+uploaded_documents/
+*.db
+*.sqlite
+~$*
+frontend/node_modules/
+node_modules/
+
+frontend/node_modules/
+node_modules/
