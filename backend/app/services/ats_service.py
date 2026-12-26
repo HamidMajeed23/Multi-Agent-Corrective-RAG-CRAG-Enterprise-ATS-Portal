@@ -344,8 +344,23 @@ Return ONLY valid JSON:
                     bullets.append(clean)
 
         flagged: List[Dict[str, Any]] = []
+        skip_keywords = (
+            "certified", "certification", "certificate", "microsoft certified",
+            "aws certified", "google certified", "coursera", "udemy",
+            "bs information technology", "bs-it", "bachelor of", "master of",
+            "b.s.", "m.s.", "superior university", "university,", "college,",
+            "high school", "cgpa", "gpa", "ongoing)", "motivated bs-it",
+            "aspiring ai engineer", "seeking an ai", "summary", "objective",
+        )
         for b in bullets:
             low = b.lower()
+            # Skip education, certification, objective/summary, and bare title-with-date lines
+            if any(k in low for k in skip_keywords):
+                continue
+            if not b.lstrip().startswith(("\u2022", "-", "*", "\u25aa", "\u25e6", "\u25cf", "\u2013")):
+                continue
+            if re.search(r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+20\d{2}\s*[\u2013\u2014-]\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|present|ongoing)", low):
+                continue
             has_metric = bool(METRIC_RE.search(b))
             weak_start = next((s for s in WEAK_STARTERS if low.startswith(s)), None)
             found_weak = sorted(list({
