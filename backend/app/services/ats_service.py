@@ -88,7 +88,7 @@ class ATSService:
         return job
 
     async def list_jobs(self, db: AsyncSession) -> List[JobPosting]:
-        result = await db.execute(select(JobPosting).where(JobPosting.is_active == True).order_by(desc(JobPosting.created_at)))
+        result = await db.execute(select(JobPosting).order_by(desc(JobPosting.created_at)))
         return list(result.scalars().all())
 
     async def evaluate_resume_for_job(

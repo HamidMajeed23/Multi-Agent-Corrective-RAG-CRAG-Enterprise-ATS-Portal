@@ -134,13 +134,47 @@ async def semantic_candidate_search(
 async def delete_job_posting(
     job_id: str,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_recruiter),
 ):
-    """Delete a job posting by ID."""
+    """Delete a job posting by ID (Admin only)."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only admins can permanently delete job postings.")
     deleted = await ATSService().delete_job(db, job_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Job posting not found.")
-    await log_audit(db, actor_email=_recruiter.email, action="DELETE_JOB", target_type="job", target_id=job_id, details=f"Deleted job posting: {job_id}")
+    await log_audit(db, actor_email=current_user.email, action="DELETE_JOB", target_type="job", target_id=job_id, details=f"Deleted job posting: {job_id}")
     return {"status": "deleted", "job_id": job_id}
+
+
+@router.patch("/jobs/{job_id}/toggle-status", status_code=200)
+async def toggle_job_status(
+    job_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_recruiter),
+):
+    """Close or reopen a job posting (Recruiter & Admin)."""
+    from sqlalchemy import select
+    from backend.app.models.entities import JobPosting
+
+    res = await db.execute(select(JobPosting).where(JobPosting.id == job_id))
+    job = res.scalar_one_or_none()
+    if not job:
+        raise HTTPException(status_code=404, detail="Job posting not found.")
+
+    job.is_active = not job.is_active
+    await db.commit()
+    await db.refresh(job)
+
+    state_label = "reopened" if job.is_active else "closed"
+    await log_audit(
+        db,
+        actor_email=current_user.email,
+        action="TOGGLE_JOB_STATUS",
+        target_type="job",
+        target_id=job_id,
+        details=f"Job '{job.title}' ({job_id}) {state_label}",
+    )
+    return {"status": state_label, "job_id": job_id, "is_active": job.is_active}
 
 
 @router.delete("/evaluations/{evaluation_id}", status_code=200)

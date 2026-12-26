@@ -553,6 +553,28 @@ export default function ATSPortalPage() {
 
   // Delete Job & Bullet Rewriter states
   const [deletingJob, setDeletingJob] = useState(false);
+  const [togglingJob, setTogglingJob] = useState(false);
+
+  const handleToggleJobStatus = async (jobId: string) => {
+    if (!jobId) return;
+    setTogglingJob(true);
+    try {
+      const token = authToken || (typeof window !== "undefined" ? sessionStorage.getItem("ats_token") : null);
+      const res = await fetch(`${API_BASE}/ats/jobs/${jobId}/toggle-status`, {
+        method: "PATCH",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Failed to update job status");
+      }
+      await fetchJobs?.();
+    } catch (e: any) {
+      alert(e.message || "Error updating job status");
+    } finally {
+      setTogglingJob(false);
+    }
+  };
   const [bulletInput, setBulletInput] = useState("");
   const [rewrittenBullet, setRewrittenBullet] = useState<string | null>(null);
   const [rewriting, setRewriting] = useState(false);
@@ -1867,14 +1889,31 @@ export default function ATSPortalPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDeleteJob(leaderboardJobId)}
-                    disabled={!leaderboardJobId || deletingJob}
-                    className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 disabled:opacity-40 text-xs font-medium transition cursor-pointer"
-                    title="Delete selected job posting"
+                    onClick={() => handleToggleJobStatus(leaderboardJobId)}
+                    disabled={!leaderboardJobId || togglingJob}
+                    className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 disabled:opacity-40 text-xs font-medium transition cursor-pointer"
+                    title="Close or reopen selected job posting"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>{deletingJob ? "Deleting..." : "Delete Job"}</span>
+                    <span>
+                      {togglingJob
+                        ? "Updating..."
+                        : jobs.find((j: any) => j.id === leaderboardJobId)?.is_active === false
+                        ? "Reopen Job"
+                        : "Close Job"}
+                    </span>
                   </button>
+                  {authUser?.role === "admin" && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteJob(leaderboardJobId)}
+                      disabled={!leaderboardJobId || deletingJob}
+                      className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 disabled:opacity-40 text-xs font-medium transition cursor-pointer"
+                      title="Delete selected job posting (Admin only)"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{deletingJob ? "Deleting..." : "Delete Job"}</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
