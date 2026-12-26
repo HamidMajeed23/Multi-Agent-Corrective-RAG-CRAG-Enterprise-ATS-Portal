@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -143,7 +143,9 @@ export default function ATSPortalPage() {
         const parsed = JSON.parse(savedUser);
         setAuthToken(savedToken);
         setAuthUser(parsed);
-        if (parsed.role !== "recruiter" && parsed.role !== "admin") {
+        if (parsed.role === "recruiter" || parsed.role === "admin") {
+          setActiveTab("recruiter");
+        } else {
           setActiveTab("candidate");
         }
       } catch {
@@ -950,7 +952,7 @@ export default function ATSPortalPage() {
                 {(authUser?.role === "admin" || authUser?.role === "recruiter") && (
           <button
             type="button"
-            onClick={() => setActiveTab("rag")}
+            onClick={() => window.location.href = "/rag"}
             className="flex items-center space-x-2 text-xs text-slate-400 hover:text-white transition"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -989,16 +991,7 @@ export default function ATSPortalPage() {
             <Users className="w-3.5 h-3.5" />
             <span>Recruiter Dashboard</span>
           </button>
-          <button
-            onClick={() => setActiveTab("rag")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition ${
-              activeTab === "rag"
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            <span>RAG Assistant</span>
-          </button>
+
           </>
           )}
           <div className="ml-auto flex items-center gap-2 pl-2">

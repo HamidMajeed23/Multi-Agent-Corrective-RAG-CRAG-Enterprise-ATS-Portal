@@ -1,4 +1,4 @@
-import {
+﻿import {
   CitationItem,
   DocumentItem,
   HealthCheckData,
@@ -9,6 +9,17 @@ import {
 } from "../types";
 
 // In browser, use relative URL `/api/v1` to leverage Next.js proxy rewrite (avoids all CORS & port issues)
+function getAuthHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  if (typeof window === "undefined") return extra;
+  const token =
+    sessionStorage.getItem("ats_token") ||
+    localStorage.getItem("ats_token") ||
+    sessionStorage.getItem("token") ||
+    localStorage.getItem("token") ||
+    localStorage.getItem("access_token");
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
+}
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8001/api/v1";
 
 export async function fetchHealth(): Promise<HealthCheckData> {
@@ -18,7 +29,7 @@ export async function fetchHealth(): Promise<HealthCheckData> {
 }
 
 export async function fetchDocuments(): Promise<{ total: number; documents: DocumentItem[] }> {
-  const res = await fetch(`${API_BASE}/documents`);
+  const res = await fetch(`${API_BASE}/documents`, { headers: getAuthHeaders() });
   if (!res.ok) throw new Error("Failed to fetch documents");
   return res.json();
 }
@@ -29,6 +40,7 @@ export async function uploadDocument(file: File): Promise<DocumentItem> {
 
   const res = await fetch(`${API_BASE}/documents/upload`, {
     method: "POST",
+    headers: getAuthHeaders(),
     body: formData,
   });
 
@@ -42,6 +54,7 @@ export async function uploadDocument(file: File): Promise<DocumentItem> {
 export async function deleteDocument(docId: string): Promise<void> {
   const res = await fetch(`${API_BASE}/documents/${docId}`, {
     method: "DELETE",
+    headers: getAuthHeaders(),
   });
   if (!res.ok && res.status !== 204) {
     throw new Error("Failed to delete document");
@@ -49,13 +62,13 @@ export async function deleteDocument(docId: string): Promise<void> {
 }
 
 export async function fetchSessions(): Promise<ChatSession[]> {
-  const res = await fetch(`${API_BASE}/chat/sessions`);
+  const res = await fetch(`${API_BASE}/chat/sessions`, { headers: getAuthHeaders() });
   if (!res.ok) throw new Error("Failed to fetch chat sessions");
   return res.json();
 }
 
 export async function fetchSessionMessages(sessionId: string): Promise<ChatMessage[]> {
-  const res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages`);
+  const res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages`, { headers: getAuthHeaders() });
   if (!res.ok) throw new Error("Failed to fetch session messages");
   return res.json();
 }
@@ -63,6 +76,7 @@ export async function fetchSessionMessages(sessionId: string): Promise<ChatMessa
 export async function deleteChatSession(sessionId: string): Promise<void> {
   const res = await fetch(`${API_BASE}/chat/sessions/${sessionId}`, {
     method: "DELETE",
+    headers: getAuthHeaders(),
   });
   if (!res.ok && res.status !== 204) {
     throw new Error("Failed to delete chat session");
@@ -88,9 +102,7 @@ export async function streamChatQuery(
   try {
     const response = await fetch(`${API_BASE}/chat/stream`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         message,
         session_id: sessionId,
