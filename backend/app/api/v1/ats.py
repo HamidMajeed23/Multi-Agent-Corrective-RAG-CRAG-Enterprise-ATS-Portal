@@ -1,4 +1,4 @@
-from backend.app.core.security import require_recruiter, log_audit
+﻿from backend.app.core.security import require_recruiter, log_audit
 from backend.app.models.entities import User
 import io
 from typing import List
@@ -141,3 +141,35 @@ async def delete_job_posting(
         raise HTTPException(status_code=404, detail="Job posting not found.")
     await log_audit(db, actor_email=_recruiter.email, action="DELETE_JOB", target_type="job", target_id=job_id, details=f"Deleted job posting: {job_id}")
     return {"status": "deleted", "job_id": job_id}
+
+
+@router.delete("/evaluations/{evaluation_id}", status_code=200)
+async def delete_candidate_evaluation(
+    evaluation_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_recruiter),
+):
+    """Admin-only: Delete a candidate evaluation from the leaderboard."""
+    if getattr(current_user, "role", None) != "admin":
+        raise HTTPException(status_code=403, detail="Only admins can delete candidates from the leaderboard.")
+
+    from sqlalchemy import select, delete
+    from backend.app.models.entities import ATSEvaluation
+
+    res = await db.execute(select(ATSEvaluation).where(ATSEvaluation.id == evaluation_id))
+    ev = res.scalar_one_or_none()
+    if not ev:
+        raise HTTPException(status_code=404, detail="Candidate evaluation not found.")
+
+    await db.execute(delete(ATSEvaluation).where(ATSEvaluation.id == evaluation_id))
+    await db.commit()
+
+    await log_audit(
+        db,
+        actor_email=current_user.email,
+        action="DELETE_CANDIDATE",
+        target_type="evaluation",
+        target_id=evaluation_id,
+        details=f"Deleted candidate evaluation: {evaluation_id} (resume_id={ev.resume_id})",
+    )
+    return {"status": "deleted", "evaluation_id": evaluation_id}

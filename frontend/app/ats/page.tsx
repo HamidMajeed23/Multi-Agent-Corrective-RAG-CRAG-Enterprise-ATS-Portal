@@ -514,6 +514,25 @@ export default function ATSPortalPage() {
     }
   }, [activeTab, leaderboardJobId]);
 
+
+  const handleDeleteCandidate = async (evaluationId: string, candidateName: string) => {
+    if (!confirm(`Delete "${candidateName}" from the leaderboard? This action cannot be undone.`)) return;
+    try {
+      const res = await fetch(`${API_BASE}/ats/evaluations/${evaluationId}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: "Failed to delete candidate" }));
+        throw new Error(err.detail || "Failed to delete candidate");
+      }
+      setLeaderboard((prev) => prev.filter((item) => item.evaluation_id !== evaluationId));
+      if (typeof fetchAuditLogs === "function") fetchAuditLogs();
+    } catch (e: any) {
+      alert(e.message || "Error deleting candidate");
+    }
+  };
+
   const fetchJobs = async () => {
     try {
       const res = await fetch(`${API_BASE}/ats/jobs`);
@@ -1871,13 +1890,16 @@ export default function ATSPortalPage() {
                       <th className="py-2.5 px-3 font-medium">Matched</th>
                       <th className="py-2.5 px-3 font-medium">Missing</th>
                       <th className="py-2.5 px-3 font-medium">Readable</th>
+                      {authUser?.role === "admin" && (
+                        <th className="py-2.5 px-3 font-medium text-right">Actions</th>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70">
                     {leaderboard.length === 0 ? (
                       <tr>
                         <td
-                          colSpan={8}
+                          colSpan={authUser?.role === "admin" ? 9 : 8}
                           className="py-6 text-center text-slate-500"
                         >
                           {loadingLeaderboard
@@ -1946,6 +1968,19 @@ export default function ATSPortalPage() {
                               <span className="text-rose-400">No</span>
                             )}
                           </td>
+                                                  {authUser?.role === "admin" && (
+                            <td className="py-2.5 px-3 text-right">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCandidate(row.evaluation_id, row.candidate_name)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 text-[10px] font-medium transition cursor-pointer"
+                                title="Delete candidate (Admin only)"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                <span>Delete</span>
+                              </button>
+                            </td>
+                          )}
                         </tr>
                       ))
                     )}
